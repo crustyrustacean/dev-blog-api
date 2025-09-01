@@ -1,0 +1,15 @@
+# shuttle-template-axum gitignore configuration
+
+# VS Code settings
+.vscode
+
+# Build artifacts
+target
+
+# Shuttle configuration and environment variables
+.shuttle*
+Secrets*.toml
+
+# SQLite database
+*.db
+dev-blog-api-db
