@@ -1,6 +1,6 @@
 [package]
 name = "dev-blog-api"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "My take on a CMS system, done in Rust. Kind of a playground for figuring things out."
 readme = "README.md"
