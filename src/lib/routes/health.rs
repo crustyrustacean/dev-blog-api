@@ -1,7 +1,7 @@
 // src/lib/handlers/health.rs
 
 // dependencies
-use axum::{http::StatusCode, response::IntoResponse, Json};
+use axum::{Json, http::StatusCode, response::IntoResponse};
 use serde::Serialize;
 
 // struct type to represent the /health_check endpoint response

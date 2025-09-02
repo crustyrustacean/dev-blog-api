@@ -1,9 +1,9 @@
 // src/lib/routes/storage.rs
 
 // dependencies
-use crate::error::ApiError;
-use crate::service::ServiceState;
-use axum::{extract::State, http::StatusCode, response::IntoResponse, Json};
+use crate::errors::ApiError;
+use crate::state::AppState;
+use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 use axum_macros::debug_handler;
 use serde::Serialize;
 
@@ -18,10 +18,8 @@ struct StorageResponse {
 // otherwise the error message is returned
 #[debug_handler]
 #[tracing::instrument(name = "Storage Check", skip(state))]
-pub async fn storage_check(
-    State(state): State<ServiceState>,
-) -> Result<impl IntoResponse, ApiError> {
-    state.service_storage.check().await.map_err(|err| {
+pub async fn storage_check(State(state): State<AppState>) -> Result<impl IntoResponse, ApiError> {
+    state.storage.check().await.map_err(|err| {
         tracing::error!("Storage check failed: {}", err);
         ApiError::Internal(err.to_string())
     })?;
@@ -37,11 +35,9 @@ pub async fn storage_check(
 // storage list handler
 #[debug_handler]
 #[tracing::instrument(name = "Storage List", skip(state))]
-pub async fn storage_list(
-    State(state): State<ServiceState>,
-) -> Result<impl IntoResponse, ApiError> {
+pub async fn storage_list(State(state): State<AppState>) -> Result<impl IntoResponse, ApiError> {
     let entries = state
-        .service_storage
+        .storage
         .list_with("/")
         .recursive(true)
         .await

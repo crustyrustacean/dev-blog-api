@@ -1,7 +1,7 @@
 // src/lib/renderer.rs
 
 // dependencies
-use crate::error::ApiError;
+use crate::errors::ApiError;
 use once_cell::sync::OnceCell;
 use tera::Tera;
 

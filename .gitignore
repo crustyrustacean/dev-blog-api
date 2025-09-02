@@ -2,6 +2,7 @@
 
 # VS Code settings
 .vscode
+.zed
 
 # Build artifacts
 target

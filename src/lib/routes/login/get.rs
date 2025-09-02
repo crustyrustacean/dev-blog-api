@@ -1,7 +1,7 @@
 // src/lib/routes/login/get.rs
 
 // dependencies
-use crate::error::ApiError;
+use crate::errors::ApiError;
 use crate::renderer::get_templates;
 use axum::response::{Html, IntoResponse};
 use tera::Context;

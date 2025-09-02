@@ -1,13 +1,14 @@
 // src/main.rs
 
 // dependencies
-use dev_blog_api_lib::config::ServiceConfig;
-use dev_blog_api_lib::service::{DevBlogApiService, ServiceState};
+use dev_blog_api_lib::config::AppConfig;
+use dev_blog_api_lib::startup::App;
+use dev_blog_api_lib::state::AppState;
 use dev_blog_api_lib::telemetry::{get_subscriber, init_subscriber};
 use libsql::Database;
 use opendal::Operator;
 use shuttle_opendal::Opendal;
-use shuttle_runtime::{CustomError, Error, SecretStore, Secrets};
+use shuttle_runtime::{CustomError, SecretStore, Secrets};
 use shuttle_turso::Turso;
 use std::sync::Arc;
 
@@ -17,7 +18,7 @@ async fn main(
     #[Turso(addr = "{secrets.TURSO_DB_ADDR}", token = "{secrets.TURSO_DB_TOKEN}")] client: Database,
     #[Secrets] secrets: SecretStore,
     #[Opendal(scheme = "s3")] storage: Operator,
-) -> Result<DevBlogApiService, Error> {
+) -> shuttle_axum::ShuttleAxum {
     // initialize tracing
     let subscriber = get_subscriber("dev-blog-api".into(), "info".into(), std::io::stdout);
     init_subscriber(subscriber);
@@ -39,18 +40,14 @@ async fn main(
     })?;
 
     // build the service configuration
-    let config = ServiceConfig::try_from(secrets)?;
+    let app_config = AppConfig::try_from(secrets)?;
 
-    // build the service state, which includes the configuration and Turso database client
-    let service_state = ServiceState {
-        service_config: config,
-        service_db: client,
-        service_storage: storage,
-    };
+    // Build the appliation state
+    let app_state = AppState::new(client, storage);
 
-    // build the router
-    let service_router = DevBlogApiService::build_router(service_state);
+    // Initialize the application
+    let app = App::new(app_config, app_state);
 
-    // start the service
-    Ok(DevBlogApiService { service_router })
+    // Return the Axum router to Shuttle
+    Ok(app.router.into())
 }
